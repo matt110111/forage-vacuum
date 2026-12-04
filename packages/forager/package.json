@@ -1,0 +1,12 @@
+{
+  "name": "forager",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Forager download service: source URL -> mirrors -> download",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

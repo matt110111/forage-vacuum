@@ -1,0 +1,9 @@
+node_modules/
+build/
+.svelte-kit/
+data/
+packages/forager/config.json
+*.log
+.tmp/
+vacuum-out/
+vacuum-snapshot/

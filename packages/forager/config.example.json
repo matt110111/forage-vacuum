@@ -1,0 +1,12 @@
+{
+  "dataDir": "/data",
+  "stateFile": "/data/forage-jobs.json",
+  "layout": "name.date.title",
+  "hosts": {
+    "preferredOrder": ["hostA", "hostB", "hostC", "hostD", "hostE"]
+  },
+  "library": {
+    "scanAfterDownload": true,
+    "graphqlUrl": "https://host.example/x"
+  }
+}

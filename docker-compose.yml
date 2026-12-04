@@ -1,0 +1,77 @@
+# Forage — self-hosted media forager
+# Runs on a NAS as Docker Compose. Shares one media dataset.
+#
+# Services:
+#   library   — media library service (GraphQL), indexes the shared dataset
+#   forager   — source -> resolve -> mirrors -> download into the dataset
+#   forage-ui — modular SvelteKit frontend + API
+#
+# The media host path below should point at your NAS dataset that the library
+# service scans. Copy .env.example to .env and set MEDIA_HOST_PATH.
+
+services:
+  library:
+    # Replace with your media-library image (GraphQL API). Pin a digest for
+    # reproducible NAS deploys instead of :latest.
+    image: ghcr.io/libraryapp/library:latest
+    container_name: library
+    restart: unless-stopped
+    # Do NOT publish 9999 to the host unless you browse the library directly.
+    expose:
+      - "9999"
+    volumes:
+      - ./data/library:/root/.library
+      - ${MEDIA_HOST_PATH}:/mnt/media
+    environment:
+      - LIBRARY_PATHS=/mnt/media
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "https://host.example/x"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - forage
+
+  forager:
+    build: ./packages/forager
+    container_name: forager
+    restart: unless-stopped
+    # Writes the dataset as a non-root user (see Dockerfile). Keep it on the
+    # internal network; the UI reaches it there. Publish 8787 only if you point
+    # the browser straight at it (see PUBLIC_FORAGER_API).
+    expose:
+      - "8787"
+    volumes:
+      - ${MEDIA_HOST_PATH}:/data
+      - ./packages/forager/config.json:/app/config.json:ro
+    environment:
+      - FORAGER_CONFIG=/app/config.json
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "https://host.example/x"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - forage
+
+  forage-ui:
+    build: ./packages/forage-ui
+    container_name: forage-ui
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      # Server-side upstreams the UI proxy forwards to (internal network).
+      - FORAGER_UPSTREAM=https://host.example/x
+      - LIBRARY_UPSTREAM=https://host.example/x
+    depends_on:
+      forager:
+        condition: service_healthy
+      library:
+        condition: service_healthy
+    networks:
+      - forage
+
+networks:
+  forage:
+    driver: bridge
