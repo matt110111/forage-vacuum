@@ -39,7 +39,7 @@
     <div class="row">
       <span class="badge">scenes {stats.data?.findScenes?.count ?? 0}</span>
       <span class="badge">images {stats.data?.findImages?.count ?? 0}</span>
-      <span class="badge">entries {stats.data?.findEntries?.count ?? 0}</span>
+      <span class="badge">entries {stats.data?.findFiles?.count ?? 0}</span>
       <span class="badge">queued {queue}</span>
     </div>
   {:else}

@@ -13,7 +13,7 @@ async function forward({ request, slug }) {
   // /api/library-query -> the library GraphQL endpoint; everything else -> forager.
   const target = slug === 'library-query'
     ? LIBRARY
-    : `${FORAGER}/${slug}?${url.searchParams.toString()}`;
+    : `${FORAGER}/api/${slug}?${url.searchParams.toString()}`;
   const body = ['GET', 'HEAD'].includes(request.method) ? undefined : await request.text();
   const res = await fetch(target, {
     method: request.method,

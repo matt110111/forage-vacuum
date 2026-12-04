@@ -14,7 +14,7 @@ export async function libraryStats(graphqlUrl) {
   const res = await fetch(graphqlUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: '{ findScenes(filter:{}){count} findImages(filter:{}){count} findEntries(filter:{}){count} }' })
+    body: JSON.stringify({ query: '{ findScenes(filter:{}){count} findImages(filter:{}){count} findFiles(filter:{}){count} }' })
   });
   return res.json().catch(() => ({}));
 }
